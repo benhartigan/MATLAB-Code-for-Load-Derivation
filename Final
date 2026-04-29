@@ -1,4 +1,4 @@
-%Neat Script: Loading Condition Derivation
+%Neat Script: Loading Condition Derivation (Current Values for 2025 Loading Condition)
 m = 800; %Minimum Car Mass (kg)
 f_f = 0.45; %Front Mass Fraction 
 m_DF = 2800; %Scalable Total Downforce at reference 250kmph (kg)
