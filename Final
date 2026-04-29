@@ -1,0 +1,37 @@
+%Neat Script: Loading Condition Derivation
+m = 800; %Minimum Car Mass (kg)
+f_f = 0.45; %Front Mass Fraction 
+m_DF = 2800; %Scalable Total Downforce at reference 250kmph (kg)
+f_DF = 0.4; %Front Downforce Fraction
+a_lat = 5.5; %Peak Lateral Acceleration (g)
+a_long = 5.0; %Peak Longitudinal Acceleration (g)
+h_CoG = 0.26; %Height of Centre of Gravity (m)
+L_wb = 3.6; %Wheelbase (m)
+m_u = 20; %Unsprung Front Corner Mass (kg)
+IR = 0.8; %Installation Ratio
+R_arm = 0.778; %Effective arm length ratio
+theta = 45; %Angle of pushrod arm from vertical (degrees)
+g = 9.81; %Gravity (m/.s^2)
+k_wheel = 300000; %Front Wheel Spring Rate (N/m)  
+L_pushrod = 0.07; %Pushrod Effective Moment Arm (m)
+Corner_Velocity = 250; %Peak Cornering Velocity
+Braking_Velocity = 310; %Peak Velocity at Application of Full Braking
+
+%Load Case 1: Peak Lateral Cornering
+F_zCorner = (m*g*f_f/2)+(m_DF*g*f_DF/2); %Front Corner Vertical Load
+Force_PushrodCorner = F_zCorner/IR; %Pushrod Force
+TorBar_TorqueCorner = Force_PushrodCorner*L_pushrod; %Torsion Bar Torque
+Reaction_PivotCorner = Force_PushrodCorner %Pivot Bearing Reaction
+k_T = k_wheel*((L_pushrod^2)/(IR^2)) %Torsion Bar Angular stiffness
+
+%Load Case 2: Peak Longitudinal Braking
+DownForce_Prop = (Braking_Velocity/Corner_Velocity)^2;
+DownForce_Braking = DownForce_Prop*m_DF; %Aero Downforce from Braking
+LoadTransfer_Corner = (m*a_long*g*h_CoG/(2*L_wb)); %Longitudinal Load Transfer to Front Corner
+F_zBraking = (m*g*f_f/2)+(LoadTransfer_Corner)+(DownForce_Braking*g*f_DF/2); %Total F-C Load under Braking
+Force_PushrodBrake = F_zBraking/IR %Pushrod Force
+TorBar_TorqueBrake = Force_PushrodBrake*L_pushrod %Torsion Bar Torque
+Reaction_PivotBrake = Force_PushrodBrake %Pivot Bearing Reaction
+
+%Load Case 3: Dynamic Analysis at alpha=0.0
+Damper_Force = Force_PushrodBrake*R_arm
